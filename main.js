@@ -163,9 +163,50 @@
       <div class="plan-price"><strong>${cop(p.precio)}</strong><span>al mes</span></div>
       <a class="btn ${p.destacado ? 'btn-yolk' : 'btn-outline'} btn-block" href="#contacto" data-service="fibra-optica" data-plan="${p.mbps}">Elegir ${p.mbps} Mbps</a>`;
     plansEl.append(card);
-    planSelect.append(new Option(`${p.mbps} Mbps · ${cop(p.precio)}/mes`, `${p.mbps} Mbps - ${cop(p.precio)}/mes`));
   });
-  planSelect.append(new Option('Aún no sé, quiero asesoría', 'Asesoría'));
+  // Planes de antena y tarifas de cámaras (desde config.js)
+  const PLANES_ANTENA = CFG.planesAntena || [];
+  const CAMARAS = CFG.serviciosCamaras || [];
+  const antenaEl = $('#antenaPlans');
+  if (antenaEl) PLANES_ANTENA.forEach((p) => {
+    const card = document.createElement('article');
+    card.className = 'aplan' + (p.destacado ? ' aplan-featured' : '');
+    card.innerHTML = `
+      <div class="aplan-speed"><strong>${p.mbps}</strong><span>megas</span></div>
+      <p>${p.ideal}</p>
+      <div class="aplan-price"><strong>${cop(p.precio)}</strong><span>al mes</span></div>
+      <a class="btn ${p.destacado ? 'btn-yolk' : 'btn-outline'} btn-sm btn-block" href="#contacto" data-service="internet-rural" data-plan="${p.mbps}">Elegir ${p.mbps} megas</a>`;
+    antenaEl.append(card);
+  });
+  const camEl = $('#camPrices');
+  if (camEl) CAMARAS.forEach((s) => {
+    const card = document.createElement('article');
+    card.className = 'cam-price';
+    card.innerHTML = `
+      <h3>${s.nombre}</h3>
+      <p>${s.detalle}</p>
+      <div class="cam-price-amount"><strong>${cop(s.precio)}</strong></div>
+      <a class="btn btn-outline-light btn-sm" href="#contacto" data-service="cctv" data-plan="${s.nombre}">Solicitar</a>`;
+    camEl.append(card);
+  });
+
+  // Opciones del campo "plan" según el servicio elegido en el formulario
+  const PLAN_OPCIONES = {
+    'fibra-optica': { label: 'Plan de interés', items: PLANES.map((p) => [`${p.mbps} Mbps · ${cop(p.precio)}/mes`, `${p.mbps} Mbps - ${cop(p.precio)}/mes`]).concat([['Aún no sé, quiero asesoría', 'Asesoría']]) },
+    'internet-rural': { label: 'Plan de internet por antena', items: PLANES_ANTENA.map((p) => [`${p.mbps} megas · ${cop(p.precio)}/mes`, `${p.mbps} megas antena - ${cop(p.precio)}/mes`]).concat([['Aún no sé, quiero asesoría', 'Asesoría']]) },
+    'cctv': { label: 'Servicio de cámaras', items: CAMARAS.map((s) => [`${s.nombre} · ${cop(s.precio)}`, `${s.nombre} - ${cop(s.precio)}`]).concat([['Sistema completo, quiero asesoría', 'Sistema completo']]) },
+  };
+  let planServicio = '';
+  const llenarPlanes = (service) => {
+    if (service === planServicio) return;
+    planServicio = service;
+    const cfg = PLAN_OPCIONES[service];
+    planSelect.innerHTML = '';
+    if (!cfg) return;
+    cfg.items.forEach(([t, v]) => planSelect.append(new Option(t, v)));
+    const lbl = document.getElementById('planLabel');
+    if (lbl) lbl.textContent = cfg.label;
+  };
 
   // ───────────────────────── Carrusel 3D de planes (solo móvil)
   (() => {
@@ -358,7 +399,8 @@
   const syncFields = () => {
     const kind = new FormData(form).get('kind');
     const isQuote = kind === 'cotizacion';
-    $('[data-show="plan"]', form).hidden = !(isQuote && serviceSelect.value === 'fibra-optica');
+    llenarPlanes(serviceSelect.value);
+    $('[data-show="plan"]', form).hidden = !(isQuote && PLAN_OPCIONES[serviceSelect.value]);
     $('[data-show="support"]', form).hidden = kind !== 'soporte';
     const msg = $('[name="message"]', form);
     msg.required = kind !== 'cotizacion';
@@ -378,7 +420,8 @@
     $('[name="kind"][value="cotizacion"]', form).checked = true;
     if (a.dataset.service) serviceSelect.value = a.dataset.service;
     if (a.dataset.plan) {
-      const opt = [...planSelect.options].find((o) => o.value.startsWith(`${a.dataset.plan} Mbps`));
+      llenarPlanes(serviceSelect.value);
+      const opt = [...planSelect.options].find((o) => o.value.startsWith(`${a.dataset.plan} Mbps`) || o.value.startsWith(`${a.dataset.plan} megas`) || o.value.startsWith(`${a.dataset.plan} -`));
       if (opt) planSelect.value = opt.value;
     }
     if (a.dataset.barrio) $('#barrioInput').value = a.dataset.barrio;
@@ -410,7 +453,7 @@
       direccion: fd.get('direccion').trim(),
       origen: 'sitio-web',
     };
-    if (kind === 'cotizacion' && fd.get('service') === 'fibra-optica') payload.plan = fd.get('plan');
+    if (kind === 'cotizacion' && PLAN_OPCIONES[fd.get('service')]) payload.plan = fd.get('plan');
     return payload;
   };
 

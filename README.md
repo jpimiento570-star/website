@@ -22,7 +22,8 @@ main.js             Interacciones, calculadoras y envío del formulario
 | Identificador | Servicio |
 | --- | --- |
 | `fibra-optica` | Internet por fibra óptica |
-| `internet-rural` | Internet rural (radioenlace) |
+| `internet-rural` | Internet por antena (radioenlace) |
+| `internet-dedicado` | Internet dedicado para empresas (nuevo: hay que crearlo en LeadFlow) |
 | `cctv` | Cámaras de seguridad |
 | `energia-solar` | Energía solar |
 | `instalaciones-electricas` | Instalaciones eléctricas |
@@ -36,14 +37,14 @@ Mientras `config.js` tenga los valores de ejemplo, el formulario abre WhatsApp c
 | `type` | `cotizacion`, `mantenimiento_correctivo`, `mantenimiento_preventivo` o `pqr` |
 | `service` | Uno de los identificadores de arriba |
 | `name`, `email`, `phone`, `message`, `opt_in` | Campos estándar de LeadFlow |
-| `plan`, `barrio`, `direccion`, `origen` | Campos extra: quedan en `contacts.custom` y se pueden usar en los flujos como `{{contact.custom.plan}}` |
+| `plan` (plan de fibra, plan de antena o servicio de cámaras), `barrio`, `direccion`, `origen` | Campos extra: quedan en `contacts.custom` y se pueden usar en los flujos como `{{contact.custom.plan}}` |
 
 Las solicitudes de soporte y las quejas crean un radicado en LeadFlow, y el sitio lo muestra al cliente al enviar.
 
 ## Editar contenido sin tocar el diseño
 
 En `config.js`:
-- **Planes y precios** de fibra: se actualizan a la vez en la sección de planes, el asesor de velocidad y el formulario.
+- **Planes y precios** de fibra (`planes`), de internet por antena (`planesAntena`) y tarifas de cámaras (`serviciosCamaras`): se actualizan a la vez en la página y en el formulario.
 - **Zonas de cobertura** con su tecnología (`fibra`, `radio` o `mixta`): alimentan el verificador del inicio y la lista de cobertura.
 - **WhatsApp** y **redes sociales** (los íconos solo aparecen si hay enlace).
 
